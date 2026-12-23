@@ -79,7 +79,6 @@ export default function Menu() {
         name: ingredient.name || "",
         quantity: String(ingredient.quantityText ?? ingredient.quantity ?? ""),
         unit: ingredient.unit || "Kg",
-        needsVerification: Boolean(ingredient.needsVerification),
       })),
     });
   };
@@ -96,7 +95,7 @@ export default function Menu() {
   const addEditIngredient = () => {
     setEditForm((current) => ({
       ...current,
-      ingredients: [...current.ingredients, { category: "", name: "", quantity: "", unit: "Kg", needsVerification: false }],
+      ingredients: [...current.ingredients, { category: "", name: "", quantity: "", unit: "Kg" }],
     }));
   };
 
@@ -235,10 +234,6 @@ export default function Menu() {
                   Ingredient category (optional)
                   <input value={ingredient.category} onChange={(event) => updateEditIngredient(index, "category", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm font-normal text-slate-800" />
                 </label>
-                <label className="flex items-center gap-2 text-sm text-amber-800 sm:col-span-2 xl:col-span-4">
-                  <input type="checkbox" checked={ingredient.needsVerification} onChange={(event) => updateEditIngredient(index, "needsVerification", event.target.checked)} />
-                  Needs verification (excluded from material calculation)
-                </label>
               </div>
             ))}
           </div>
@@ -363,19 +358,6 @@ export default function Menu() {
         </div>
       </div>
 
-      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:p-5" aria-labelledby="menu-verification-heading">
-        <h2 id="menu-verification-heading" className="font-bold">Handwritten items to verify</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
-          <li>कोफ्ता: लौकी 6 kg या कटहल 7 kg — confirm which option to use.</li>
-          <li>लौकी सब्जी में 250 g वाली सामग्री का नाम साफ़ नहीं पढ़ रहा।</li>
-          <li>मिक्सवेज में कुंदरूला, दही आलू मसाला और ट्रिशीराम मसाला के नाम confirm करें।</li>
-          <li>नमकीन में चावल पिठा और मरचना के नाम confirm करें।</li>
-          <li>दाल/राजमा वाली heading और तंदूरी रोटी के साथ लिखे ईंधन की मात्रा confirm करें।</li>
-          <li>पहली तस्वीर के तिरछे लिखे notes और काटे हुए शब्दों की पुष्टि बाकी है।</li>
-          <li>तस्वीरों में काटे/मिटाए गए शब्द और मात्रा confirm करनी हैं।</li>
-        </ul>
-      </section>
-
       {/* Menu List - Mobile Cards / Desktop Table */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
         
@@ -397,9 +379,8 @@ export default function Menu() {
                   <td className="p-4 text-slate-600">
                     <div className="flex flex-wrap gap-2">
                       {(item.ingredients || []).map((ingredient, index) => (
-                        <span key={`${ingredient.name}-${index}`} className={`rounded-full px-3 py-1 text-xs ${ingredient.needsVerification ? "bg-amber-100 text-amber-900" : "bg-slate-100"}`}>
+                        <span key={`${ingredient.name}-${index}`} className="rounded-full bg-slate-100 px-3 py-1 text-xs">
                           {ingredient.name}: {ingredient.quantityText || ingredient.quantity} {ingredient.unit}
-                          {ingredient.needsVerification && " · verify"}
                         </span>
                       ))}
                     </div>
@@ -437,9 +418,8 @@ export default function Menu() {
                   <h3 className="font-bold text-slate-800">{item.dishName}</h3>
                   <div className="mt-2 flex flex-wrap gap-2">
                     {(item.ingredients || []).map((ingredient, index) => (
-                      <span key={`${ingredient.name}-${index}`} className={`rounded-full px-3 py-1 text-xs ${ingredient.needsVerification ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-700"}`}>
+                      <span key={`${ingredient.name}-${index}`} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">
                         {ingredient.name}: {ingredient.quantityText || ingredient.quantity} {ingredient.unit}
-                        {ingredient.needsVerification && " · verify"}
                       </span>
                     ))}
                   </div>
