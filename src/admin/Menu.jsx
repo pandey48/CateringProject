@@ -5,12 +5,15 @@ import { Trash2, Search, Pencil, Save, X, Plus } from "lucide-react";
 import API_URL from "../config";
 
 const MENU_CATEGORIES = ["नाश्ता", "भोजन", "फास्ट फूड"];
-const MENU_FILTERS = ["सभी", ...MENU_CATEGORIES];
+const MENU_FILTERS = [
+  { value: "Any", label: "Any (सभी)" },
+  ...MENU_CATEGORIES.map((category) => ({ value: category, label: category })),
+];
 
 export default function Menu() {
   const [menus, setMenus] = useState([]);
   const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("सभी");
+  const [categoryFilter, setCategoryFilter] = useState("Any");
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ dishName: "", category: "", ingredients: [] });
   const [editError, setEditError] = useState("");
@@ -191,7 +194,7 @@ export default function Menu() {
 
   const filteredMenu = menus.filter((item) => {
     const matchesSearch = item.dishName.toLowerCase().includes(search.toLowerCase());
-    const matchesCategory = categoryFilter === "सभी" || item.category === categoryFilter;
+    const matchesCategory = categoryFilter === "Any" || item.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
@@ -382,13 +385,13 @@ export default function Menu() {
         <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter menus by category">
           {MENU_FILTERS.map((category) => (
             <button
-              key={category}
+              key={category.value}
               type="button"
-              aria-pressed={categoryFilter === category}
-              onClick={() => setCategoryFilter(category)}
-              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${categoryFilter === category ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+              aria-pressed={categoryFilter === category.value}
+              onClick={() => setCategoryFilter(category.value)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${categoryFilter === category.value ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
             >
-              {category}
+              {category.label}
             </button>
           ))}
         </div>
