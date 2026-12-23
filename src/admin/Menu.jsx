@@ -11,7 +11,6 @@ export default function Menu() {
   const [form, setForm] = useState({
     dishName: "",
     category: "",
-    price: "",
   });
 
   const [ingredients, setIngredients] = useState([
@@ -87,7 +86,6 @@ export default function Menu() {
       setForm({
         dishName: "",
         category: "",
-        price: "",
       });
 
       setIngredients([
@@ -144,18 +142,8 @@ export default function Menu() {
             value={form.category}
             onChange={handleChange}
             className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 outline-none transition focus:border-blue-500 focus:bg-white"
-            required
           />
 
-          <input
-            type="number"
-            name="price"
-            placeholder="Price"
-            value={form.price}
-            onChange={handleChange}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 outline-none transition focus:border-blue-500 focus:bg-white"
-            required
-          />
         </div>
 
         <div className="mt-8">
@@ -169,7 +157,7 @@ export default function Menu() {
                 onChange={(e) => handleIngredientChange(index, e)}
                 className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 outline-none transition focus:border-blue-500 focus:bg-white"
               >
-                <option value="">Select Category</option>
+                <option value="">Category (optional)</option>
                 <option value="Vegetable">🥬 सब्जी</option>
                 <option value="Grocery">🛒 किराना</option>
                 <option value="Dairy">🥛 डेयरी</option>
@@ -240,6 +228,19 @@ export default function Menu() {
         </div>
       </div>
 
+      <section className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-amber-950 sm:p-5" aria-labelledby="menu-verification-heading">
+        <h2 id="menu-verification-heading" className="font-bold">Handwritten items to verify</h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
+          <li>कोफ्ता: लौकी 6 kg या कटहल 7 kg — confirm which option to use.</li>
+          <li>लौकी सब्जी में 250 g वाली सामग्री का नाम साफ़ नहीं पढ़ रहा।</li>
+          <li>मिक्सवेज में कुंदरूला, दही आलू मसाला और ट्रिशीराम मसाला के नाम confirm करें।</li>
+          <li>नमकीन में चावल पिठा और मरचना के नाम confirm करें।</li>
+          <li>दाल/राजमा वाली heading और तंदूरी रोटी के साथ लिखे ईंधन की मात्रा confirm करें।</li>
+          <li>पहली तस्वीर के तिरछे लिखे notes और काटे हुए शब्दों की पुष्टि बाकी है।</li>
+          <li>तस्वीरों में काटे/मिटाए गए शब्द और मात्रा confirm करनी हैं।</li>
+        </ul>
+      </section>
+
       {/* Menu List - Mobile Cards / Desktop Table */}
       <div className="rounded-2xl border border-slate-200 bg-white shadow-sm">
         
@@ -249,8 +250,7 @@ export default function Menu() {
             <thead className="bg-slate-900 text-white">
               <tr>
                 <th className="p-4 font-semibold">Dish</th>
-                <th className="p-4 font-semibold">Category</th>
-                <th className="p-4 font-semibold">Price</th>
+                <th className="p-4 font-semibold">Ingredients and quantities</th>
                 <th className="p-4 font-semibold">Action</th>
               </tr>
             </thead>
@@ -259,8 +259,15 @@ export default function Menu() {
               {filteredMenu.map((item) => (
                 <tr key={item._id} className="border-b border-slate-200 hover:bg-slate-50">
                   <td className="p-4 font-medium text-slate-800">{item.dishName}</td>
-                  <td className="p-4 text-slate-600">{item.category}</td>
-                  <td className="p-4 text-slate-600">₹ {item.price}</td>
+                  <td className="p-4 text-slate-600">
+                    <div className="flex flex-wrap gap-2">
+                      {(item.ingredients || []).filter((ingredient) => !ingredient.needsVerification).map((ingredient, index) => (
+                        <span key={`${ingredient.name}-${index}`} className="rounded-full bg-slate-100 px-3 py-1 text-xs">
+                          {ingredient.name}: {ingredient.quantityText || ingredient.quantity} {ingredient.unit}
+                        </span>
+                      ))}
+                    </div>
+                  </td>
                   <td className="p-4">
                     <button
                       onClick={() => deleteMenu(item._id)}
@@ -283,9 +290,14 @@ export default function Menu() {
               <div className="flex justify-between items-start mb-2">
                 <div className="flex-1">
                   <h3 className="font-bold text-slate-800">{item.dishName}</h3>
-                  <p className="text-xs text-slate-500">{item.category}</p>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {(item.ingredients || []).filter((ingredient) => !ingredient.needsVerification).map((ingredient, index) => (
+                      <span key={`${ingredient.name}-${index}`} className="rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700">
+                        {ingredient.name}: {ingredient.quantityText || ingredient.quantity} {ingredient.unit}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-                <span className="ml-2 font-bold text-slate-800 whitespace-nowrap">₹ {item.price}</span>
               </div>
               <div className="flex justify-end">
                 <button
