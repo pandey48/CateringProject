@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -17,6 +17,8 @@ async function readApiResponse(response) {
   }
 }
 
+const MENU_CATEGORIES = ["नाश्ता", "भोजन", "फास्ट फूड"];
+
 export default function Booking() {
   const [booking, setBooking] = useState({
     customerName: "",
@@ -28,9 +30,6 @@ export default function Booking() {
     address: "",
     message: "",
   });
-  const [showMenus, setShowMenus] = useState(false);
-  
-
 const [menus, setMenus] = useState([]);
 const [selectedMenus, setSelectedMenus] = useState([]);
 const [submitState, setSubmitState] = useState({ type: "", message: "" });
@@ -88,7 +87,6 @@ useEffect(() => {
           message: "",
         });
         setSelectedMenus([]);
-        setShowMenus(false);
       } else {
         setSubmitState({ type: "error", message: data.message || "Booking could not be created." });
       }
@@ -206,57 +204,43 @@ useEffect(() => {
             onChange={handleChange}
             className="h-28 rounded-xl border border-white/15 bg-white/10 p-3 text-white outline-none placeholder:text-slate-300 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/20 md:col-span-2"
           />
-{/* <div className="md:col-span-2">
-  <button
-    type="button"
-    onClick={() => setShowMenus(!showMenus)}
-    className="flex w-full items-center justify-between rounded-xl border border-orange-300/30 bg-orange-500/20 p-3 text-left transition hover:bg-orange-500/30"
-  >
-    <span>
-      {selectedMenus.length > 0
-        ? `${selectedMenus.length} Menu Selected`
-        : "Select Menu"}
-    </span>
-
-    <span>{showMenus ? "▲" : "▼"}</span>
-  </button>
-
-  {showMenus && (
-    <div className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-white/10 p-4 shadow-md sm:grid-cols-3 md:grid-cols-6">
-      {menus.map((menu) => (
-        <label
-          key={menu._id}
-          className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/10 p-3 transition hover:bg-white/10"
-        >
-          <input
-            type="checkbox"
-            value={menu._id}
-            checked={selectedMenus.includes(menu._id)}
-            onChange={(e) => {
-              if (e.target.checked) {
-                setSelectedMenus([
-                  ...selectedMenus,
-                  menu._id,
-                ]);
-              } else {
-                setSelectedMenus(
-                  selectedMenus.filter(
-                    (id) => id !== menu._id
-                  )
-                );
-              }
-            }}
-            className="h-4 w-4 accent-orange-500"
-          />
-
-          <span className="text-sm font-medium">
-            {menu.dishName}
-          </span>
-        </label>
-      ))}
-    </div>
-  )}
-</div> */}
+          <section className="space-y-4 rounded-2xl border border-white/10 bg-white/5 p-4 md:col-span-2 sm:p-5" aria-labelledby="booking-menu-heading">
+            <div className="flex flex-wrap items-end justify-between gap-2">
+              <div>
+                <h3 id="booking-menu-heading" className="text-lg font-bold text-white">Choose your menu</h3>
+                <p className="mt-1 text-sm text-slate-300">Select dishes for your event. You can choose more than one.</p>
+              </div>
+              <span className="rounded-full bg-orange-500/20 px-3 py-1 text-sm font-semibold text-orange-200">{selectedMenus.length} selected</span>
+            </div>
+            {MENU_CATEGORIES.map((category) => {
+              const categoryMenus = menus.filter((menu) => menu.category === category);
+              return (
+                <div key={category} className="rounded-xl border border-white/10 bg-slate-900/30 p-3 sm:p-4">
+                  <h4 className="mb-3 font-bold text-orange-200">{category}</h4>
+                  {categoryMenus.length ? (
+                    <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                      {categoryMenus.map((menu) => (
+                        <label key={menu._id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-white/10 bg-white/5 p-3 transition hover:bg-white/10">
+                          <input
+                            type="checkbox"
+                            value={menu._id}
+                            checked={selectedMenus.includes(menu._id)}
+                            onChange={(event) => setSelectedMenus((current) => event.target.checked
+                              ? [...current, menu._id]
+                              : current.filter((id) => id !== menu._id))}
+                            className="mt-0.5 h-4 w-4 accent-orange-500"
+                          />
+                          <span className="text-sm font-medium">{menu.dishName}</span>
+                        </label>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-400">No dishes in this category yet.</p>
+                  )}
+                </div>
+              );
+            })}
+          </section>
 
           <button
             type="submit"
@@ -286,3 +270,4 @@ useEffect(() => {
     </main>
   );
 }
+

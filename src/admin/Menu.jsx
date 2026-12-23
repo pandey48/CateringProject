@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { Trash2, Search, Pencil, Save, X, Plus } from "lucide-react";
 import API_URL from "../config";
 
+const MENU_CATEGORIES = ["नाश्ता", "भोजन", "फास्ट फूड"];
+
 export default function Menu() {
   const [menus, setMenus] = useState([]);
   const [search, setSearch] = useState("");
@@ -211,7 +213,11 @@ export default function Menu() {
             </label>
             <label className="text-sm font-medium text-slate-700">
               Category (optional)
-              <input value={editForm.category} onChange={(event) => setEditForm({ ...editForm, category: event.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3" />
+              <select value={editForm.category} onChange={(event) => setEditForm({ ...editForm, category: event.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-3">
+                <option value="">Select category (optional)</option>
+                {editForm.category && !MENU_CATEGORIES.includes(editForm.category) && <option value={editForm.category}>{editForm.category}</option>}
+                {MENU_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+              </select>
             </label>
           </div>
 
@@ -276,14 +282,16 @@ export default function Menu() {
             required
           />
 
-          <input
-            type="text"
+          <select
             name="category"
-            placeholder="Dish Category"
             value={form.category}
             onChange={handleChange}
             className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 outline-none transition focus:border-blue-500 focus:bg-white"
-          />
+            required
+          >
+            <option value="">Select menu category</option>
+            {MENU_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+          </select>
 
         </div>
 
