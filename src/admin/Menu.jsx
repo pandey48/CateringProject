@@ -5,10 +5,12 @@ import { Trash2, Search, Pencil, Save, X, Plus } from "lucide-react";
 import API_URL from "../config";
 
 const MENU_CATEGORIES = ["नाश्ता", "भोजन", "फास्ट फूड"];
+const MENU_FILTERS = ["सभी", ...MENU_CATEGORIES];
 
 export default function Menu() {
   const [menus, setMenus] = useState([]);
   const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("सभी");
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ dishName: "", category: "", ingredients: [] });
   const [editError, setEditError] = useState("");
@@ -187,9 +189,11 @@ export default function Menu() {
     fetchMenus();
   };
 
-  const filteredMenu = menus.filter((item) =>
-    item.dishName.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredMenu = menus.filter((item) => {
+    const matchesSearch = item.dishName.toLowerCase().includes(search.toLowerCase());
+    const matchesCategory = categoryFilter === "सभी" || item.category === categoryFilter;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="w-full min-w-0 space-y-6 p-4 sm:p-6 lg:p-8">
@@ -374,6 +378,19 @@ export default function Menu() {
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-3 text-sm outline-none transition focus:border-blue-500 focus:bg-white"
           />
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2" aria-label="Filter menus by category">
+          {MENU_FILTERS.map((category) => (
+            <button
+              key={category}
+              type="button"
+              aria-pressed={categoryFilter === category}
+              onClick={() => setCategoryFilter(category)}
+              className={`rounded-full px-4 py-2 text-sm font-semibold transition ${categoryFilter === category ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}
+            >
+              {category}
+            </button>
+          ))}
         </div>
       </div>
 
