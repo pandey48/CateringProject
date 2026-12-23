@@ -232,7 +232,18 @@ export default function Menu() {
                 </label>
                 <label className="text-xs font-semibold text-slate-600">
                   Ingredient category (optional)
-                  <input value={ingredient.category} onChange={(event) => updateEditIngredient(index, "category", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 p-2.5 text-sm font-normal text-slate-800" />
+                  <select value={ingredient.category} onChange={(event) => updateEditIngredient(index, "category", event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 bg-white p-2.5 text-sm font-normal text-slate-800">
+                    <option value="">Select category (optional)</option>
+                    {ingredient.category && !["Vegetable", "Grocery", "Dairy", "Spices", "Dry Fruits", "Other"].includes(ingredient.category) && (
+                      <option value={ingredient.category}>{ingredient.category}</option>
+                    )}
+                    <option value="Vegetable">🥬 सब्जी</option>
+                    <option value="Grocery">🛒 किराना</option>
+                    <option value="Dairy">🥛 डेयरी</option>
+                    <option value="Spices">🌶️ मसाले</option>
+                    <option value="Dry Fruits">🥜 ड्राई फ्रूट</option>
+                    <option value="Other">📦 अन्य</option>
+                  </select>
                 </label>
               </div>
             ))}
