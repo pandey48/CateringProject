@@ -12,6 +12,8 @@ import {
   CheckCircle,
   Clock,
   XCircle,
+  Pencil,
+  Save,
 } from "lucide-react";
 import API_URL from "../config";
 
@@ -20,6 +22,11 @@ export default function Bookings() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const [selectedBooking, setSelectedBooking] = useState(null);
+  const [menus, setMenus] = useState([]);
+  const [editingMenu, setEditingMenu] = useState(false);
+  const [selectedMenuIds, setSelectedMenuIds] = useState([]);
+  const [menuSaveError, setMenuSaveError] = useState("");
+  const [savingMenu, setSavingMenu] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Fetch bookings
@@ -45,7 +52,66 @@ export default function Bookings() {
 
   useEffect(() => {
     fetchBookings();
+    fetch(`${API_URL}/api/menu`)
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch menu");
+        return res.json();
+      })
+      .then(setMenus)
+      .catch((error) => {
+        console.error("Menu Error:", error);
+      });
   }, []);
+
+  const startMenuEdit = () => {
+    setSelectedMenuIds(
+      (selectedBooking.menuItems || []).map((menu) =>
+        String(menu?._id || menu)
+      )
+    );
+    setMenuSaveError("");
+    setEditingMenu(true);
+  };
+
+  const saveSelectedMenu = async () => {
+    setSavingMenu(true);
+    setMenuSaveError("");
+
+    try {
+      const res = await fetch(
+        `${API_URL}/api/bookings/${selectedBooking._id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ menuItems: selectedMenuIds }),
+        }
+      );
+
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.message || "Could not update selected menu.");
+      }
+
+      const updatedMenus = menus.filter((menu) =>
+        selectedMenuIds.includes(String(menu._id))
+      );
+      setSelectedBooking({ ...selectedBooking, menuItems: updatedMenus });
+      setEditingMenu(false);
+      await fetchBookings();
+    } catch (error) {
+      setMenuSaveError(error.message || "Could not update selected menu.");
+    } finally {
+      setSavingMenu(false);
+    }
+  };
+
+  const toggleMenuSelection = (menuId) => {
+    setSelectedMenuIds((current) =>
+      current.includes(menuId)
+        ? current.filter((id) => id !== menuId)
+        : [...current, menuId]
+    );
+  };
 
   // Delete booking
   const deleteBooking = async (id) => {
@@ -702,11 +768,55 @@ export default function Bookings() {
               {/* Menu */}
               <div>
 
-                <h3 className="font-bold text-lg mb-3">
-                  Selected Menu
-                </h3>
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <h3 className="font-bold text-lg">Selected Menu</h3>
+                  {!editingMenu && (
+                    <button
+                      type="button"
+                      onClick={startMenuEdit}
+                      className="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700 hover:bg-blue-100"
+                    >
+                      <Pencil size={16} /> Edit menu
+                    </button>
+                  )}
+                </div>
 
-                {selectedBooking.menuItems?.length > 0 ? (
+                {editingMenu ? (
+                  <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50/50 p-4">
+                    {menus.length > 0 ? menus.map((menu) => (
+                      <label key={menu._id} className="flex items-center gap-3 rounded-lg bg-white p-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedMenuIds.includes(String(menu._id))}
+                          onChange={() => toggleMenuSelection(String(menu._id))}
+                        />
+                        <span className="font-medium">{menu.dishName}</span>
+                        {menu.category && <span className="text-sm text-gray-500">{menu.category}</span>}
+                      </label>
+                    )) : (
+                      <p className="text-sm text-gray-600">No menu items available.</p>
+                    )}
+                    {menuSaveError && <p role="alert" className="text-sm text-red-700">{menuSaveError}</p>}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={saveSelectedMenu}
+                        disabled={savingMenu}
+                        className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                      >
+                        <Save size={16} /> {savingMenu ? "Saving..." : "Save menu"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingMenu(false)}
+                        disabled={savingMenu}
+                        className="rounded-lg border border-gray-300 px-4 py-2 font-semibold text-gray-700"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : selectedBooking.menuItems?.length > 0 ? (
 
                   <div className="flex flex-wrap gap-2">
 
